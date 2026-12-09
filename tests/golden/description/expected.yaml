@@ -40,13 +40,14 @@ spec:
       create: Ask
       delete: Ask
       describe: Allow
-      exec: Ask
+      exec: Block
       get: Allow
+      kubernetes_exec: Block
       list: Allow
       list_port_forward_sessions: Allow
       logs: Allow
       patch: Ask
-      port_forward: Ask
+      port_forward: Block
       scale: Ask
       stop_all_port_forward_sessions: Ask
       stop_port_forward_session: Ask
@@ -100,13 +101,14 @@ spec:
       create: Ask
       delete: Ask
       describe: Allow
-      exec: Ask
+      exec: Block
       get: Allow
+      kubernetes_exec: Block
       list: Allow
       list_port_forward_sessions: Allow
       logs: Allow
       patch: Ask
-      port_forward: Ask
+      port_forward: Block
       scale: Ask
       stop_all_port_forward_sessions: Ask
       stop_port_forward_session: Ask
@@ -159,13 +161,14 @@ spec:
       create: Ask
       delete: Ask
       describe: Allow
-      exec: Ask
+      exec: Block
       get: Allow
+      kubernetes_exec: Block
       list: Allow
       list_port_forward_sessions: Allow
       logs: Allow
       patch: Ask
-      port_forward: Ask
+      port_forward: Block
       scale: Ask
       stop_all_port_forward_sessions: Ask
       stop_port_forward_session: Ask
