@@ -44,16 +44,17 @@ muster:
       # -- Display name of every kubernetes server.
       displayName: Kubernetes
       # -- Description of every kubernetes server.
-      description: "Resources, events and pod logs of a management cluster and the health of its workload clusters, read-only"  # @schema maxLength: 500
+      description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"  # @schema maxLength: 500
       # -- Tool approval of every kubernetes server (served by
       # mcp-kubernetes), the MCPServer's `spec.approval`. The chart writes out
       # every tool explicitly (the "Recommended" preset: reads run, writes ask
       # a person; new tools ask until listed). `rule` is what a tool without
       # its own entry gets: Allow | Ask | Block (Block hides and refuses).
       # Override per tool in an installation's values; `null` renders none
-      # (`{}` does not: Helm merges it into the default). The 24 entries are
-      # the tools mcp-kubernetes registers under their primary names; its 15
-      # deprecated `kubernetes_*` aliases follow the rule (Ask). Keep the map
+      # (`{}` does not: Helm merges it into the default). The 25 entries are
+      # the tools mcp-kubernetes registers under their primary names, plus
+      # `kubernetes_exec`; its other 14 deprecated `kubernetes_*` aliases
+      # follow the rule (Ask). Keep the map
       # equal to agent-platform's connectivity chart
       # `mcp-kubernetes.mcpServer.approval` (its test checks it). On a
       # governed platform muster asks agent callers before every tool of this
@@ -86,8 +87,11 @@ muster:
           delete: Ask
           patch: Ask
           scale: Ask
-          exec: Ask
-          port_forward: Ask
+          # exec and port_forward stay hidden: a shell in a container and a
+          # tunnel past the API reach beyond what an approval can show.
+          exec: Block
+          kubernetes_exec: Block
+          port_forward: Block
           stop_port_forward_session: Ask
           stop_all_port_forward_sessions: Ask
     prometheus:
