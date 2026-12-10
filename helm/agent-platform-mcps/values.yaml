@@ -44,7 +44,7 @@ muster:
       # -- Display name of every kubernetes server.
       displayName: Kubernetes
       # -- Description of every kubernetes server.
-      description: "Resources, events and pod logs of a management cluster and the health of its workload clusters, read-only"  # @schema maxLength: 500
+      description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"  # @schema maxLength: 500
       # -- Tool approval of every kubernetes server (served by
       # mcp-kubernetes), the MCPServer's `spec.approval`. The chart writes out
       # every tool explicitly (the "Recommended" preset: reads run, writes ask

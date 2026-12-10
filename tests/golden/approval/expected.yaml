@@ -22,7 +22,7 @@ spec:
   autoStart: true
   type: streamable-http
   url: http://mcp-kubernetes.mcp-kubernetes.svc:8080/mcp
-  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters, read-only"
+  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
   approval:
     rule: Ask
     tools:
@@ -178,7 +178,7 @@ spec:
   autoStart: true
   type: streamable-http
   url: http://mcp-kubernetes.mcp-kubernetes.svc:8080/mcp
-  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters, read-only"
+  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
   approval:
     rule: Allow
     tools:
@@ -216,7 +216,7 @@ spec:
   autoStart: true
   type: streamable-http
   url: http://mcp-kubernetes.mcp-kubernetes.svc:8080/mcp
-  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters, read-only"
+  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
   auth:
     type: oauth
     forwardToken: true
