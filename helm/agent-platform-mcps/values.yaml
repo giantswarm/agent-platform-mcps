@@ -7,7 +7,7 @@
 #   * agentgateway  -> agentgateway.dev/v1alpha1 AgentgatewayBackend + HTTPRoutes +
 #                      BackendTrafficPolicy + OAuth discovery (default off)
 
-# -- Render muster MCPServer CRs from the mcpServers list.
+# -- Render muster MCPServer resources from the configured registrations.
 muster:
   # -- Enable muster MCPServer rendering.
   enabled: true
@@ -313,8 +313,8 @@ defaults:
 #       clientSecretKey: client-secret
 identityProviders: {}
 
-# @schema item: object; itemRequired: [cluster, group, url]; itemProperties: {cluster: {type: string}, group: {type: string}, url: {type: string}, name: {type: string}, namespace: {type: string}, transport: {type: string}, autoStart: {type: boolean}, keep: {type: boolean}, timeout: {type: integer}, toolPrefix: {type: string}, toolGroup: {type: string, enum: [agent-platform, infrastructure]}, displayName: {type: string}, description: {type: string, maxLength: 500}, approval: {type: object, additionalProperties: false, properties: {rule: {type: string, enum: [Allow, Ask, Block]}, tools: {type: object, maxProperties: 512, additionalProperties: {type: string, enum: [Allow, Ask, Block]}}}}, auth: {type: object, properties: {mode: {type: string, enum: [none, oauth, forward, exchange]}, provider: {type: string}, audiences: {type: array, items: {type: string}}, authorizationServer: {type: object, required: [issuer], properties: {issuer: {type: string}, expectedIssuer: {type: string}, authorizationEndpoint: {type: string}, tokenEndpoint: {type: string}, scopes: {type: string}, clientCredentialsSecretRef: {type: object, required: [name], properties: {name: {type: string}, namespace: {type: string}, clientIdKey: {type: string}, clientSecretKey: {type: string}}}, grantScope: {type: string, enum: [session, subject]}}}}}}
-# -- Flat list of MCP servers. Required fields per entry: cluster, group, url.
+# @schema itemRef: ./schemas/server.json
+# -- Deprecated list of MCP servers. Use mcpServersByName. Required fields per entry: cluster, group, url.
 # Optional: name (default <cluster>-mcp-<group>), namespace (default: the
 # release namespace), transport, autoStart, keep, timeout, toolPrefix,
 # toolGroup, displayName, description, approval, auth. The entry schema is closed: a key
@@ -353,8 +353,9 @@ identityProviders: {}
 # server with no approval at all is unreviewed and runs every tool.
 #
 # auth.mode selects how muster authenticates to the server: none, oauth
-# (muster runs its own OAuth login against the server's authorization server
-# and holds the person's grant), forward (the caller's Dex token, same-cluster
+# (muster obtains a backend access token through interactive authorization by
+# default, or through ID-JAG when auth.authorizationGrant is id-jag),
+# forward (the caller's Dex token, same-cluster
 # only) or exchange (RFC 8693 via identityProviders). For mode oauth,
 # auth.authorizationServer pins an authorization server muster can neither
 # discover nor register with (GitHub) -- rendered into
@@ -421,3 +422,7 @@ identityProviders: {}
 #           namespace: agent-platform   # optional; defaults to the server's namespace
 #         grantScope: subject           # session (default) | subject
 mcpServers: []
+
+# @schema additionalProperties: {$ref: ./schemas/server.json}
+# -- MCP servers keyed by resource name. A legacy mcpServers entry with the same namespace and resource name takes precedence as a whole. Set auth.mode to oauth and auth.authorizationGrant to id-jag for muster to discover the backend authorization server and obtain a backend access token. Requires muster 5.76.0 or 6.0.0-rc.58 and later and, when agentgateway is enabled, agentgateway.viaMuster.
+mcpServersByName: {}

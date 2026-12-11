@@ -1,0 +1,9 @@
+# expect: id-jag requires an HTTPS URL
+mcpServersByName:
+  cluster-a-mcp-prometheus:
+    cluster: cluster-a
+    group: prometheus
+    url: http://prometheus.example.test/mcp
+    auth:
+      mode: oauth
+      authorizationGrant: id-jag

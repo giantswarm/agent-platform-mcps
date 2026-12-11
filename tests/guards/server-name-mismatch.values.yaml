@@ -1,0 +1,10 @@
+# expect: mcpServersByName.cluster-a-mcp-prometheus.name must match its key
+mcpServersByName:
+  cluster-a-mcp-prometheus:
+    name: some-other-name
+    cluster: cluster-a
+    group: prometheus
+    url: https://prometheus.example.test/mcp
+    auth:
+      mode: oauth
+      authorizationGrant: id-jag

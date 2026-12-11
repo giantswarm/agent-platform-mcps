@@ -1,9 +1,20 @@
 {{- if .Values.muster.enabled }}
 {{- $root := . }}
-{{- range .Values.mcpServers }}
+{{- range (include "mcp.servers" . | fromYamlArray) }}
 {{- $auth := .auth | default dict }}
 {{- $mode := $auth.mode | default "none" }}
 {{- $name := include "mcp.serverName" . }}
+{{- if hasKey $auth "authorizationGrant" }}
+{{- if or (ne $auth.authorizationGrant "id-jag") (ne $mode "oauth") }}
+{{- fail (printf "%s: authorizationGrant requires oauth mode and the id-jag grant" $name) }}
+{{- end }}
+{{- if or (hasKey $auth "authorizationServer") (hasKey $auth "audiences") (hasKey $auth "provider") }}
+{{- fail (printf "%s: id-jag conflicts with authorizationServer, audiences and provider" $name) }}
+{{- end }}
+{{- if not (and (eq (urlParse .url).scheme "https") (urlParse .url).host) }}
+{{- fail (printf "%s: id-jag requires an HTTPS URL" $name) }}
+{{- end }}
+{{- end }}
 {{- $namespace := .namespace | default $root.Release.Namespace }}
 {{- /* helm.sh/resource-policy: keep -- Helm leaves the object in place when the
        entry leaves mcpServers or the release is uninstalled. */}}
@@ -83,6 +94,11 @@ spec:
     {{- else if eq $mode "oauth" }}
     type: oauth
     forwardToken: false
+    {{- if eq $auth.authorizationGrant "id-jag" }}
+    tokenExchange:
+      enabled: true
+      idJAG: {}
+    {{- end }}
     {{- /* Pin an authorization server muster cannot discover or register with
            (GitHub): endpoints, a pre-registered client, subject-scoped grants.
            Only valid here -- forward and exchange carry their own issuer. */}}
