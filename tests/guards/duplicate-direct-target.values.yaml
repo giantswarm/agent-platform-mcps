@@ -1,0 +1,26 @@
+# expect: direct agentgateway target "shared" is shared by agent-platform/shared and monitoring/shared
+agentgateway:
+  enabled: true
+  viaMuster: false
+identityProviders:
+  east:
+    tokenEndpoint: https://east.example.test/token
+  west:
+    tokenEndpoint: https://west.example.test/token
+mcpServers:
+  - name: shared
+    cluster: east
+    group: prometheus
+    url: https://east.example.test/mcp
+    auth:
+      mode: exchange
+      provider: east
+mcpServersByName:
+  shared:
+    namespace: monitoring
+    cluster: west
+    group: prometheus
+    url: https://west.example.test/mcp
+    auth:
+      mode: exchange
+      provider: west

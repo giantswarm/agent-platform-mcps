@@ -73,7 +73,7 @@ instead of being dropped silently.
 | `auth.mode` | meaning |
 |---|---|
 | `none`     | no auth (anonymous upstream) |
-| `oauth`    | muster runs its own OAuth login against the server's authorization server and holds the person's grant; no caller token propagated. `auth.authorizationServer` pins an authorization server muster cannot discover or register with (see below) |
+| `oauth`    | muster obtains a backend access token through interactive authorization by default, or through ID-JAG when `auth.authorizationGrant: id-jag`. `auth.authorizationServer` pins an authorization server for interactive authorization (see below). |
 | `forward`  | forward the caller's verified token to the upstream (same-cluster only) |
 | `exchange` | RFC 8693 token exchange against `auth.provider`'s Dex (cross-cluster) |
 

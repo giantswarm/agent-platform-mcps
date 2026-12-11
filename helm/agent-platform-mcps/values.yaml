@@ -7,7 +7,7 @@
 #   * agentgateway  -> agentgateway.dev/v1alpha1 AgentgatewayBackend + HTTPRoutes +
 #                      BackendTrafficPolicy + OAuth discovery (default off)
 
-# -- Render muster MCPServer CRs from the mcpServers list.
+# -- Render muster MCPServer resources from the configured registrations.
 muster:
   # -- Enable muster MCPServer rendering.
   enabled: true
@@ -353,8 +353,9 @@ identityProviders: {}
 # server with no approval at all is unreviewed and runs every tool.
 #
 # auth.mode selects how muster authenticates to the server: none, oauth
-# (muster runs its own OAuth login against the server's authorization server
-# and holds the person's grant), forward (the caller's Dex token, same-cluster
+# (muster obtains a backend access token through interactive authorization by
+# default, or through ID-JAG when auth.authorizationGrant is id-jag),
+# forward (the caller's Dex token, same-cluster
 # only) or exchange (RFC 8693 via identityProviders). For mode oauth,
 # auth.authorizationServer pins an authorization server muster can neither
 # discover nor register with (GitHub) -- rendered into

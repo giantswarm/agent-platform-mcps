@@ -2,7 +2,7 @@
 
 `mcpServersByName` configures one MCP server per map key. Each key is the Kubernetes MCPServer resource name. Set `namespace` inside the entry to override the release namespace. The map lets separate Helm values layers configure different servers. It uses the same entry schema as the legacy `mcpServers` list.
 
-When both inputs identify the same namespace and resource name, the complete list entry takes precedence. The named entry starts applying when the list entry is removed. An installation can therefore migrate the shared local registrations and its remote registrations in either order. To register two resources with the same name in different namespaces, keep at least one in the list or choose distinct map keys.
+When both inputs identify the same namespace and resource name, the complete list entry takes precedence. The named entry starts applying when the list entry is removed. An installation can therefore migrate the shared local registrations and its remote registrations in either order. To register two resources with the same name in different namespaces, keep at least one in the list or choose distinct map keys. Direct agentgateway routing requires unique target names across all namespaces. Routing through muster supports namespace-distinct registrations.
 
 ```yaml
 mcpServersByName:

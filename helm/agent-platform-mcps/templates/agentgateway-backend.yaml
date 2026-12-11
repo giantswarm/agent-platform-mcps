@@ -33,11 +33,18 @@ spec:
   # (mirrors muster's aggregation role; avoids one /mcp route per server).
   mcp:
     targets:
+      {{- $targetNamespaces := dict }}
       {{- range (include "mcp.servers" . | fromYamlArray) }}
-      {{- if eq (dig "auth" "authorizationGrant" "" .) "id-jag" }}
-      {{- fail (printf "%s: id-jag requires agentgateway.viaMuster when agentgateway is enabled" (include "mcp.serverName" .)) }}
+      {{- $name := include "mcp.serverName" . }}
+      {{- $namespace := .namespace | default $.Release.Namespace }}
+      {{- if hasKey $targetNamespaces $name }}
+      {{- fail (printf "direct agentgateway target %q is shared by %s/%s and %s/%s; choose distinct names or set agentgateway.viaMuster" $name (get $targetNamespaces $name) $name $namespace $name) }}
       {{- end }}
-      - name: {{ include "mcp.serverName" . }}
+      {{- $_ := set $targetNamespaces $name $namespace }}
+      {{- if eq (dig "auth" "authorizationGrant" "" .) "id-jag" }}
+      {{- fail (printf "%s: id-jag requires agentgateway.viaMuster when agentgateway is enabled" $name) }}
+      {{- end }}
+      - name: {{ $name }}
         static:
           host: {{ include "mcp.host" .url | quote }}
           port: {{ include "mcp.port" .url }}
