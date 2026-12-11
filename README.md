@@ -68,16 +68,17 @@ share a cluster's Dex point at the same entry instead of repeating the token-exc
 entry schema is closed (`values.schema.json`): a key the chart does not read fails the values check
 instead of being dropped silently.
 
-`auth.mode` is the one knob that describes how the server is authenticated, vendor-neutrally:
+`auth.authorizationGrant` selects how muster obtains credentials for a server. Muster sends no backend credentials when the entry omits `auth`.
 
-| `auth.mode` | meaning |
+| Chart value | Token request |
 |---|---|
-| `none`     | no auth (anonymous upstream) |
-| `oauth`    | muster obtains a backend access token through interactive authorization by default, or through ID-JAG when `auth.authorizationGrant: id-jag`. `auth.authorizationServer` pins an authorization server for interactive authorization (see below). |
-| `forward`  | forward the caller's verified token to the upstream (same-cluster only) |
-| `exchange` | RFC 8693 token exchange against `auth.provider`'s Dex (cross-cluster) |
+| `authorization_code` | Muster redeems an authorization code at the backend authorization server with `grant_type=authorization_code`. [RFC 6749 §4.1.3](https://www.rfc-editor.org/rfc/rfc6749#section-4.1.3) |
+| `token-exchange` | Muster exchanges the caller's token at the Dex named by `auth.provider` with `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`. [RFC 8693 §2.1](https://www.rfc-editor.org/rfc/rfc8693#section-2.1) |
+| `id-jag` | Muster requests an ID-JAG from its own Dex by token exchange, then redeems it for a backend access token with `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`. [ID-JAG draft-06](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06) |
 
-**`auth.authorizationServer`** (mode `oauth` only) describes an authorization server that publishes
+The 0.16 compatibility release accepts the existing selectors. `auth.mode: oauth` selects the authorization code grant and `auth.mode: exchange` selects token exchange. Chart 0.15 installations using `mode: oauth` together with `authorizationGrant: id-jag` can drop `mode` once they install the grant-based chart. Other entries that set both keys fail validation. Legacy `mode: none` also sends no credentials. Existing `mode: forward` registrations keep forwarding the verified caller token until their backends migrate.
+
+**`auth.authorizationServer`** (authorization code grant only) describes an authorization server that publishes
 no RFC 9728 / RFC 8414 metadata, registers no clients dynamically, or issues tokens that belong to the
 person rather than to one login session — GitHub is the prompting case. It is passed through to the
 MCPServer's `spec.auth.authorizationServer` (muster ≥ 5.8.0):
@@ -121,7 +122,7 @@ mcpServers:
   - cluster: cluster-b
     group: prometheus
     url: https://mcp-prometheus.cluster-b.example.com/mcp
-    auth: { mode: exchange, provider: cluster-b }
+    auth: { authorizationGrant: token-exchange, provider: cluster-b }
 
   # local one-off, anonymous
   - cluster: cluster-a
@@ -129,7 +130,6 @@ mcpServers:
     url: http://mcp-runbooks.mcp-runbooks.svc.cluster.local:8080/mcp
     timeout: 30
     toolPrefix: runbooks
-    auth: { mode: none }
 
   # hosted server behind an authorization server muster can neither discover
   # nor register with (GitHub): pinned endpoints, a pre-registered client, a
@@ -142,7 +142,7 @@ mcpServers:
     timeout: 120
     toolPrefix: github
     auth:
-      mode: oauth
+      authorizationGrant: authorization_code
       authorizationServer:
         issuer: https://github.com/login/oauth
         authorizationEndpoint: https://github.com/login/oauth/authorize
@@ -161,11 +161,7 @@ namespace, with the abstract input translated to the muster CRD:
 - `metadata.name` ← `name` (or `<cluster>-mcp-<group>`); labels include
   `muster.giantswarm.io/management-cluster: <cluster>` and `muster.giantswarm.io/type: mcp-<group>`.
 - `spec.type` ← `transport`; plus `spec.url`, `spec.timeout`, `spec.toolPrefix`, `spec.autoStart`.
-- `spec.auth` is built from `auth.mode`: `none`→`type: none`; `oauth`→`type: oauth, forwardToken:
-  false` plus `authorizationServer{...}` copied from `auth.authorizationServer` when set;
-  `forward`→`forwardToken: true`; `exchange`→`tokenExchange{...}` expanded from the referenced
-  `identityProviders` entry. `requiredAudiences` defaults to `defaults.audiences` for the
-  token-propagating modes.
+- All three grants render `spec.auth.type: oauth` and `forwardToken: false`. An authorization code registration can pin `spec.auth.authorizationServer`. Token exchange expands the provider into `spec.auth.tokenExchange`. ID-JAG sets `spec.auth.tokenExchange.idJAG: {}`. Anonymous access renders `type: none`. Legacy forwarding renders `forwardToken: true`. Forwarding and ordinary token exchange inherit `defaults.audiences`.
 - `spec.family` is emitted when the entry's `group` is listed under `muster.families` (e.g.
   `kubernetes`, `prometheus`); singleton groups (`pro`, `runbooks`) get none.
 
@@ -190,7 +186,7 @@ that references a `Gateway`** — everything it produces is either owned outrigh
 - `auth.mode: forward` → `static.policies.auth.passthrough: {}` — forwards the verified inbound
   token upstream. Only valid where the upstream trusts that token (i.e. the same cluster).
 
-**`AgentgatewayPolicy`** — one **per `auth.mode: exchange` target**:
+Each `token-exchange` target gets an **`AgentgatewayPolicy`**:
 
 - Attaches to the `AgentgatewayBackend` via `targetRefs[].sectionName: <target>` (the only way to
   scope a policy to a single MCP target).

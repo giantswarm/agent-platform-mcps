@@ -11,7 +11,6 @@ mcpServersByName:
     group: prometheus
     url: https://prometheus.example.test/mcp
     auth:
-      mode: oauth
       authorizationGrant: id-jag
 ```
 

@@ -1,0 +1,8 @@
+# expect: unknown auth.authorizationGrant "authorization-code"
+mcpServersByName:
+  server:
+    cluster: local
+    group: example
+    url: https://server.example.test/mcp
+    auth:
+      authorizationGrant: authorization-code

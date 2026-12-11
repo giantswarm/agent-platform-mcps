@@ -41,7 +41,8 @@ spec:
       {{- fail (printf "direct agentgateway target %q is shared by %s/%s and %s/%s; choose distinct names or set agentgateway.viaMuster" $name (get $targetNamespaces $name) $name $namespace $name) }}
       {{- end }}
       {{- $_ := set $targetNamespaces $name $namespace }}
-      {{- if eq (dig "auth" "authorizationGrant" "" .) "id-jag" }}
+      {{- $authorization := include "mcp.serverAuthorization" . }}
+      {{- if eq $authorization "id-jag" }}
       {{- fail (printf "%s: id-jag requires agentgateway.viaMuster when agentgateway is enabled" $name) }}
       {{- end }}
       - name: {{ $name }}
@@ -51,7 +52,7 @@ spec:
           path: {{ include "mcp.path" .url | quote }}
           protocol: StreamableHTTP
           {{- $tls := hasPrefix "https://" .url }}
-          {{- $passthrough := eq ((.auth | default dict).mode | default "none") "forward" }}
+          {{- $passthrough := eq $authorization "forward" }}
           {{- if or $tls $passthrough }}
           policies:
             {{- if $tls }}

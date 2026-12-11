@@ -1,0 +1,14 @@
+agentgateway:
+  enabled: true
+identityProviders:
+  remote:
+    tokenEndpoint: https://dex.remote.example.test/token
+    connectorId: local
+mcpServersByName:
+  remote-prometheus:
+    cluster: remote
+    group: prometheus
+    url: https://prometheus.remote.example.test/mcp
+    auth:
+      authorizationGrant: token-exchange
+      provider: remote

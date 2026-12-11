@@ -1,0 +1,7 @@
+mcpServersByName:
+  cluster-a-mcp-prometheus:
+    cluster: cluster-a
+    group: prometheus
+    url: https://prometheus.example.test/mcp
+    auth:
+      authorizationGrant: id-jag
