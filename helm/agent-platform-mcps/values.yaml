@@ -313,8 +313,8 @@ defaults:
 #       clientSecretKey: client-secret
 identityProviders: {}
 
-# @schema item: object; itemRequired: [cluster, group, url]; itemProperties: {cluster: {type: string}, group: {type: string}, url: {type: string}, name: {type: string}, namespace: {type: string}, transport: {type: string}, autoStart: {type: boolean}, keep: {type: boolean}, timeout: {type: integer}, toolPrefix: {type: string}, toolGroup: {type: string, enum: [agent-platform, infrastructure]}, displayName: {type: string}, description: {type: string, maxLength: 500}, approval: {type: object, additionalProperties: false, properties: {rule: {type: string, enum: [Allow, Ask, Block]}, tools: {type: object, maxProperties: 512, additionalProperties: {type: string, enum: [Allow, Ask, Block]}}}}, auth: {type: object, properties: {mode: {type: string, enum: [none, oauth, forward, exchange]}, provider: {type: string}, audiences: {type: array, items: {type: string}}, authorizationServer: {type: object, required: [issuer], properties: {issuer: {type: string}, expectedIssuer: {type: string}, authorizationEndpoint: {type: string}, tokenEndpoint: {type: string}, scopes: {type: string}, clientCredentialsSecretRef: {type: object, required: [name], properties: {name: {type: string}, namespace: {type: string}, clientIdKey: {type: string}, clientSecretKey: {type: string}}}, grantScope: {type: string, enum: [session, subject]}}}}}}
-# -- Flat list of MCP servers. Required fields per entry: cluster, group, url.
+# @schema itemRef: ./schemas/server.json
+# -- Deprecated list of MCP servers. Use mcpServersByName. Required fields per entry: cluster, group, url.
 # Optional: name (default <cluster>-mcp-<group>), namespace (default: the
 # release namespace), transport, autoStart, keep, timeout, toolPrefix,
 # toolGroup, displayName, description, approval, auth. The entry schema is closed: a key
@@ -421,3 +421,7 @@ identityProviders: {}
 #           namespace: agent-platform   # optional; defaults to the server's namespace
 #         grantScope: subject           # session (default) | subject
 mcpServers: []
+
+# @schema additionalProperties: {$ref: ./schemas/server.json}
+# -- MCP servers keyed by resource name. Set auth.mode to oauth and auth.authorizationGrant to id-jag for backend discovery with muster 5.76.0 or 6.0.0-rc.58 and later.
+mcpServersByName: {}

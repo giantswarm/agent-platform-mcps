@@ -1,0 +1,163 @@
+{
+  "type": "object",
+  "required": [
+    "cluster",
+    "group",
+    "url"
+  ],
+  "properties": {
+    "approval": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string",
+          "enum": [
+            "Allow",
+            "Ask",
+            "Block"
+          ]
+        },
+        "tools": {
+          "type": "object",
+          "maxProperties": 512,
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "Allow",
+              "Ask",
+              "Block"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "audiences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authorizationServer": {
+          "type": "object",
+          "required": [
+            "issuer"
+          ],
+          "properties": {
+            "authorizationEndpoint": {
+              "type": "string"
+            },
+            "clientCredentialsSecretRef": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "clientIdKey": {
+                  "type": "string"
+                },
+                "clientSecretKey": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "namespace": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "expectedIssuer": {
+              "type": "string"
+            },
+            "grantScope": {
+              "type": "string",
+              "enum": [
+                "session",
+                "subject"
+              ]
+            },
+            "issuer": {
+              "type": "string"
+            },
+            "scopes": {
+              "type": "string"
+            },
+            "tokenEndpoint": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "oauth",
+            "forward",
+            "exchange"
+          ]
+        },
+        "provider": {
+          "type": "string"
+        },
+        "authorizationGrant": {
+          "type": "string",
+          "enum": [
+            "id-jag"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "autoStart": {
+      "type": "boolean"
+    },
+    "cluster": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "group": {
+      "type": "string"
+    },
+    "keep": {
+      "type": "boolean"
+    },
+    "name": {
+      "type": "string"
+    },
+    "namespace": {
+      "type": "string"
+    },
+    "timeout": {
+      "type": "integer"
+    },
+    "toolGroup": {
+      "type": "string",
+      "enum": [
+        "agent-platform",
+        "infrastructure"
+      ]
+    },
+    "toolPrefix": {
+      "type": "string"
+    },
+    "transport": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

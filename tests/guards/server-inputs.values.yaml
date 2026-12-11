@@ -1,0 +1,10 @@
+# expect: set only one of mcpServers and mcpServersByName
+mcpServersByName:
+  cluster-a-mcp-prometheus:
+    cluster: cluster-a
+    group: prometheus
+    url: https://prometheus.example.test/mcp
+    auth:
+      mode: oauth
+      authorizationGrant: id-jag
+mcpServers: [{cluster: c, group: g, url: "https://g.example.test/mcp"}]

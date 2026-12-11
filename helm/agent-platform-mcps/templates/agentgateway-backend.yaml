@@ -33,7 +33,7 @@ spec:
   # (mirrors muster's aggregation role; avoids one /mcp route per server).
   mcp:
     targets:
-      {{- range .Values.mcpServers }}
+      {{- range (include "mcp.servers" . | fromYamlArray) }}
       - name: {{ include "mcp.serverName" . }}
         static:
           host: {{ include "mcp.host" .url | quote }}

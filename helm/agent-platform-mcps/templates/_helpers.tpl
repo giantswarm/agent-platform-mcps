@@ -168,3 +168,17 @@ whitespace) fails the render, named after where it was set.
 {{- end -}}
 {{- $v -}}
 {{- end -}}
+
+{{- define "mcp.servers" -}}
+{{- $servers := .Values.mcpServers -}}
+{{- if and $servers .Values.mcpServersByName -}}
+{{- fail "set only one of mcpServers and mcpServersByName" -}}
+{{- end -}}
+{{- range $name, $entry := .Values.mcpServersByName -}}
+{{- if and (hasKey $entry "name") (ne $entry.name $name) -}}
+{{- fail (printf "mcpServersByName.%s.name must match its key" $name) -}}
+{{- end -}}
+{{- $servers = append $servers (merge (dict "name" $name) $entry) -}}
+{{- end -}}
+{{- toYaml $servers -}}
+{{- end -}}

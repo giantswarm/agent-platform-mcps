@@ -13,7 +13,7 @@ valid for THEIR cluster.
 Inbound caller (JWT) validation is intentionally NOT rendered here — it is a gateway-level
 concern owned by whoever deploys the agentgateway.
 */}}
-{{- range .Values.mcpServers }}
+{{- range (include "mcp.servers" . | fromYamlArray) }}
 {{- if eq ((.auth | default dict).mode | default "none") "exchange" }}
 {{- $p := include "mcp.provider" (dict "root" $root "server" .) | fromYaml }}
 ---
