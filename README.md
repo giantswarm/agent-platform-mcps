@@ -85,11 +85,12 @@ MCPServer's `spec.auth.authorizationServer` (muster ≥ 5.8.0):
 
 | key | meaning |
 |---|---|
-| `issuer` (required) | the issuer the grants are filed under; discovered via RFC 8414 unless the endpoints are pinned |
+| `issuer` (required) | Identity under which muster stores this client's grants. Muster uses it for authorization-server metadata discovery unless both endpoints are pinned. |
+| `expectedIssuer` | Issuer identifier muster expects in the authorization response's `iss` parameter. Defaults to `issuer`. Set it when two clients need separate stored grants at the same authorization server. [RFC 9207](https://www.rfc-editor.org/rfc/rfc9207) |
 | `authorizationEndpoint`, `tokenEndpoint` | pinned endpoints for an issuer without a discovery document; **both or neither** (the CRD's rule, enforced at render time) |
 | `scopes` | OAuth scope string, space-separated |
 | `clientCredentialsSecretRef` | `{name, namespace, clientIdKey, clientSecretKey}` of a Secret holding a client registered out of band (a GitHub App); `namespace` defaults to the MCPServer's namespace, the keys to `client-id` / `client-secret` |
-| `grantScope` | `session` (default) or `subject`: file the grant under the person so every later session of theirs reuses it |
+| `grantScope` | Controls reuse of the stored grant. `session` (default) binds it to the login session. `subject` lets the same person reuse it across sessions. |
 
 Any other key under `auth.authorizationServer`, a missing `issuer`, a lone endpoint or an unknown
 `grantScope` fails the render with the entry's name. An older muster CRD would prune the new fields
