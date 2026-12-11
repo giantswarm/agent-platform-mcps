@@ -34,6 +34,9 @@ spec:
   mcp:
     targets:
       {{- range (include "mcp.servers" . | fromYamlArray) }}
+      {{- if eq (dig "auth" "authorizationGrant" "" .) "id-jag" }}
+      {{- fail (printf "%s: id-jag requires agentgateway.viaMuster when agentgateway is enabled" (include "mcp.serverName" .)) }}
+      {{- end }}
       - name: {{ include "mcp.serverName" . }}
         static:
           host: {{ include "mcp.host" .url | quote }}

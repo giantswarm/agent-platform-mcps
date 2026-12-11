@@ -1,0 +1,12 @@
+# expect: id-jag requires agentgateway.viaMuster
+agentgateway:
+  enabled: true
+  viaMuster: false
+mcpServersByName:
+  prometheus:
+    cluster: lab
+    group: prometheus
+    url: https://prometheus.example.test/mcp
+    auth:
+      mode: oauth
+      authorizationGrant: id-jag

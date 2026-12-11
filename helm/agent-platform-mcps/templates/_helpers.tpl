@@ -170,15 +170,18 @@ whitespace) fails the render, named after where it was set.
 {{- end -}}
 
 {{- define "mcp.servers" -}}
-{{- $servers := .Values.mcpServers -}}
-{{- if and $servers .Values.mcpServersByName -}}
-{{- fail "set only one of mcpServers and mcpServersByName" -}}
+{{- $servers := .Values.mcpServers | default list -}}
+{{- $legacy := dict -}}
+{{- range $servers -}}
+{{- $_ := set $legacy (printf "%s/%s" (.namespace | default $.Release.Namespace) (include "mcp.serverName" .)) true -}}
 {{- end -}}
 {{- range $name, $entry := .Values.mcpServersByName -}}
 {{- if and (hasKey $entry "name") (ne $entry.name $name) -}}
 {{- fail (printf "mcpServersByName.%s.name must match its key" $name) -}}
 {{- end -}}
+{{- if not (hasKey $legacy (printf "%s/%s" ($entry.namespace | default $.Release.Namespace) $name)) -}}
 {{- $servers = append $servers (merge (dict "name" $name) $entry) -}}
+{{- end -}}
 {{- end -}}
 {{- toYaml $servers -}}
 {{- end -}}

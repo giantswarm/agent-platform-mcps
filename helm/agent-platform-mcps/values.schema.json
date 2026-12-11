@@ -426,7 +426,7 @@
         },
         "mcpServersByName": {
             "type": "object",
-            "description": "MCP servers keyed by resource name. Set auth.mode to oauth and auth.authorizationGrant to id-jag for backend discovery with muster 5.76.0 or 6.0.0-rc.58 and later.",
+            "description": "MCP servers keyed by resource name. A legacy mcpServers entry with the same namespace and resource name takes precedence as a whole. Set auth.mode to oauth and auth.authorizationGrant to id-jag for muster to discover the backend authorization server and obtain a backend access token. Requires muster 5.76.0 or 6.0.0-rc.58 and later and, when agentgateway is enabled, agentgateway.viaMuster.",
             "additionalProperties": {
                 "$ref": "#/$defs/server.json"
             }

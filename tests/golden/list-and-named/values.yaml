@@ -1,0 +1,21 @@
+mcpServers:
+  - cluster: example
+    group: prometheus
+    url: https://override.example.test/mcp
+  - cluster: example
+    group: kubernetes
+    namespace: custom
+    url: https://custom.example.test/mcp
+mcpServersByName:
+  example-mcp-prometheus:
+    cluster: example
+    group: prometheus
+    url: https://shared.example.test/mcp
+  example-mcp-kubernetes:
+    cluster: example
+    group: kubernetes
+    url: https://kubernetes.example.test/mcp
+  remote:
+    cluster: remote
+    group: prometheus
+    url: https://remote.example.test/mcp

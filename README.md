@@ -60,7 +60,9 @@ The input is **abstract** — it does not mirror any one CRD. There are two piec
 **`identityProviders`** — a map, defined once and referenced by servers. Multiple MCP servers that
 share a cluster's Dex point at the same entry instead of repeating the token-exchange config.
 
-**`mcpServers`** — a flat list. Required per entry: `cluster`, `group`, `url`. Optional: `name`
+**`mcpServersByName`** holds MCP servers keyed by their Kubernetes resource name. See [server registration and ID-JAG](docs/registrations.md) for merge precedence and authorization-server discovery.
+
+**`mcpServers`** is the legacy list. Required per entry: `cluster`, `group`, `url`. Optional: `name`
 (defaults to `<cluster>-mcp-<group>`), `namespace` (defaults to the release namespace), `transport`
 (default `streamable-http`), `autoStart` (default `true`), `timeout`, `toolPrefix`, and `auth`. The
 entry schema is closed (`values.schema.json`): a key the chart does not read fails the values check
