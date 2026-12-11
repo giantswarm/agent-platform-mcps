@@ -76,6 +76,8 @@ instead of being dropped silently.
 | `token-exchange` | Muster exchanges the caller's token at the Dex named by `auth.provider` with `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`. [RFC 8693 §2.1](https://www.rfc-editor.org/rfc/rfc8693#section-2.1) |
 | `id-jag` | Muster requests an ID-JAG from its own Dex by token exchange, then redeems it for a backend access token with `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`. [ID-JAG draft-06](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06) |
 
+Ordinary token exchange requires an explicit provider. Muster 5.76 needs that provider’s Dex token endpoint and, for a person’s exchange, its connector. ID-JAG uses muster’s own Dex endpoints and credentials.
+
 The 0.16 compatibility release accepts the existing selectors. `auth.mode: oauth` selects the authorization code grant and `auth.mode: exchange` selects token exchange. Chart 0.15 installations using `mode: oauth` together with `authorizationGrant: id-jag` can drop `mode` once they install the grant-based chart. Other entries that set both keys fail validation. Legacy `mode: none` also sends no credentials. Existing `mode: forward` registrations keep forwarding the verified caller token until their backends migrate.
 
 **`auth.authorizationServer`** (authorization code grant only) describes an authorization server that publishes

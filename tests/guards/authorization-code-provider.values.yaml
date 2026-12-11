@@ -1,0 +1,9 @@
+# expect: auth.provider requires the token-exchange grant
+mcpServersByName:
+  server:
+    cluster: local
+    group: example
+    url: https://server.example.test/mcp
+    auth:
+      authorizationGrant: authorization_code
+      provider: remote
