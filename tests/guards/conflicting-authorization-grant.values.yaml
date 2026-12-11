@@ -1,0 +1,9 @@
+# expect: auth.mode conflicts with auth.authorizationGrant
+mcpServersByName:
+  server:
+    cluster: local
+    group: example
+    url: https://server.example.test/mcp
+    auth:
+      mode: oauth
+      authorizationGrant: authorization_code

@@ -1,0 +1,122 @@
+---
+# Source: agent-platform-mcps/templates/agentgateway-backend.yaml
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: agent-platform-mcps
+  namespace: agent-platform
+  labels:
+    app: "agent-platform-mcps"
+    app.kubernetes.io/name: "agent-platform-mcps"
+    app.kubernetes.io/instance: "agent-platform-mcps"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "0.0.1"
+    application.giantswarm.io/team: "team-bumblebee"
+    helm.sh/chart: "agent-platform-mcps-0.5.0"
+spec:
+  # One multiplexed MCP backend federating every server behind a single endpoint
+  # (mirrors muster's aggregation role; avoids one /mcp route per server).
+  mcp:
+    targets:
+      - name: remote-prometheus
+        static:
+          host: "prometheus.remote.example.test"
+          port: 443
+          path: "/mcp"
+          protocol: StreamableHTTP
+          policies:
+            # https upstream (e.g. a remote cluster's public MCP route) -> initiate
+            # TLS to the backend (system trusted CAs, SNI derived from host).
+            tls: {}
+---
+# Source: agent-platform-mcps/templates/agentgateway-policy.yaml
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: remote-prometheus-exchange
+  namespace: agent-platform
+  labels:
+    app: "agent-platform-mcps"
+    app.kubernetes.io/name: "agent-platform-mcps"
+    app.kubernetes.io/instance: "agent-platform-mcps"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "0.0.1"
+    application.giantswarm.io/team: "team-bumblebee"
+    helm.sh/chart: "agent-platform-mcps-0.5.0"
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: agent-platform-mcps
+      sectionName: remote-prometheus
+  backend:
+    extAuth:
+      backendRef:
+        kind: Service
+        name: "muster-token-exchange-broker"
+        namespace: "muster"
+        port: 8080
+      grpc:
+        contextExtensions:
+          cluster: "remote"
+          dexTokenEndpoint: "https://dex.remote.example.test/token"
+          connectorId: "local"
+---
+# Source: agent-platform-mcps/templates/muster-mcpserver.yaml
+apiVersion: muster.giantswarm.io/v1alpha1
+kind: MCPServer
+metadata:
+  name: remote-prometheus
+  namespace: agent-platform
+  annotations:
+    ui.giantswarm.io/display-name: "Prometheus"
+  labels:
+    app: "agent-platform-mcps"
+    app.kubernetes.io/name: "agent-platform-mcps"
+    app.kubernetes.io/instance: "agent-platform-mcps"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "0.0.1"
+    application.giantswarm.io/team: "team-bumblebee"
+    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    muster.giantswarm.io/management-cluster: remote
+    muster.giantswarm.io/type: mcp-prometheus
+    agent-platform.giantswarm.io/tool-group: infrastructure
+spec:
+  autoStart: true
+  type: streamable-http
+  url: https://prometheus.remote.example.test/mcp
+  description: "Metrics of a management cluster, read-only: PromQL queries, series and labels, alerts and rules, and the scrape targets"
+  approval:
+    rule: Ask
+    tools:
+      check_ready: Allow
+      execute_query: Allow
+      execute_range_query: Allow
+      find_series: Allow
+      get_alertmanager_alerts: Allow
+      get_alertmanagers: Allow
+      get_alerts: Allow
+      get_build_info: Allow
+      get_config: Allow
+      get_flags: Allow
+      get_metric_metadata: Allow
+      get_rules: Allow
+      get_runtime_info: Allow
+      get_targets: Allow
+      get_targets_metadata: Allow
+      get_tsdb_stats: Allow
+      list_label_names: Allow
+      list_label_values: Allow
+      query_exemplars: Allow
+  auth:
+    type: oauth
+    forwardToken: false
+    tokenExchange:
+      enabled: true
+      dexTokenEndpoint: https://dex.remote.example.test/token
+      connectorId: local
+    requiredAudiences:
+      - dex-k8s-authenticator
+  family:
+    name: prometheus
+    instanceArg: management_cluster

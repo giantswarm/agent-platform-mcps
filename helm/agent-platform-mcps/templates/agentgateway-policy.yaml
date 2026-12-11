@@ -14,7 +14,7 @@ Inbound caller (JWT) validation is intentionally NOT rendered here — it is a g
 concern owned by whoever deploys the agentgateway.
 */}}
 {{- range (include "mcp.servers" . | fromYamlArray) }}
-{{- if eq ((.auth | default dict).mode | default "none") "exchange" }}
+{{- if eq (include "mcp.serverAuthorization" .) "token-exchange" }}
 {{- $p := include "mcp.provider" (dict "root" $root "server" .) | fromYaml }}
 ---
 apiVersion: agentgateway.dev/v1alpha1

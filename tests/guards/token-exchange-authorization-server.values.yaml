@@ -1,0 +1,10 @@
+# expect: auth.authorizationServer requires the authorization_code grant
+mcpServersByName:
+  server:
+    cluster: local
+    group: example
+    url: https://server.example.test/mcp
+    auth:
+      authorizationGrant: token-exchange
+      authorizationServer:
+        issuer: https://dex.example.test

@@ -2,19 +2,8 @@
 {{- $root := . }}
 {{- range (include "mcp.servers" . | fromYamlArray) }}
 {{- $auth := .auth | default dict }}
-{{- $mode := $auth.mode | default "none" }}
+{{- $authorization := include "mcp.serverAuthorization" . }}
 {{- $name := include "mcp.serverName" . }}
-{{- if hasKey $auth "authorizationGrant" }}
-{{- if or (ne $auth.authorizationGrant "id-jag") (ne $mode "oauth") }}
-{{- fail (printf "%s: authorizationGrant requires oauth mode and the id-jag grant" $name) }}
-{{- end }}
-{{- if or (hasKey $auth "authorizationServer") (hasKey $auth "audiences") (hasKey $auth "provider") }}
-{{- fail (printf "%s: id-jag conflicts with authorizationServer, audiences and provider" $name) }}
-{{- end }}
-{{- if not (and (eq (urlParse .url).scheme "https") (urlParse .url).host) }}
-{{- fail (printf "%s: id-jag requires an HTTPS URL" $name) }}
-{{- end }}
-{{- end }}
 {{- $namespace := .namespace | default $root.Release.Namespace }}
 {{- /* helm.sh/resource-policy: keep -- Helm leaves the object in place when the
        entry leaves mcpServers or the release is uninstalled. */}}
@@ -45,7 +34,7 @@
 {{- $approval := ternary .approval $fam.approval (hasKey . "approval") }}
 {{- /* Default audiences apply to token-propagating modes; others only if explicit. */}}
 {{- $audiences := $auth.audiences }}
-{{- if and (not $audiences) (or (eq $mode "forward") (eq $mode "exchange")) }}
+{{- if and (not $audiences) (has $authorization (list "forward" "token-exchange")) }}
 {{- $audiences = $root.Values.defaults.audiences }}
 {{- end }}
 ---
@@ -88,13 +77,13 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   auth:
-    {{- if eq $mode "none" }}
+    {{- if eq $authorization "none" }}
     type: none
     forwardToken: false
-    {{- else if eq $mode "oauth" }}
+    {{- else if has $authorization (list "authorization_code" "id-jag") }}
     type: oauth
     forwardToken: false
-    {{- if eq $auth.authorizationGrant "id-jag" }}
+    {{- if eq $authorization "id-jag" }}
     tokenExchange:
       enabled: true
       idJAG: {}
@@ -105,10 +94,10 @@ spec:
     {{- with $auth.authorizationServer }}
     {{- include "mcp.authorizationServer" (dict "name" $name "namespace" $namespace "as" .) | nindent 4 }}
     {{- end }}
-    {{- else if eq $mode "forward" }}
+    {{- else if eq $authorization "forward" }}
     type: oauth
     forwardToken: true
-    {{- else if eq $mode "exchange" }}
+    {{- else if eq $authorization "token-exchange" }}
     {{- $p := include "mcp.provider" (dict "root" $root "server" .) | fromYaml }}
     type: oauth
     forwardToken: false
@@ -131,8 +120,6 @@ spec:
         clientIdKey: {{ .clientIdKey }}
         clientSecretKey: {{ .clientSecretKey }}
       {{- end }}
-    {{- else }}
-    {{- fail (printf "mcpServers entry %q: unknown auth.mode %q (want none|oauth|forward|exchange)" $name $mode) }}
     {{- end }}
     {{- with $audiences }}
     requiredAudiences:

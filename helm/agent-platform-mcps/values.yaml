@@ -31,7 +31,7 @@ muster:
   # characters, the CRD's limit. Empty and blank values behave as for
   # `displayName`; `mcpServers[].description` overrides it per entry. The
   # descriptions say what the servers offer, not how they authenticate: the
-  # chart lets each entry choose its auth.mode. `approval` is the group's tool
+  # chart lets each entry choose its authorization grant. `approval` is the group's tool
   # approval, rendered as `spec.approval` on every server of the group; an
   # entry's `approval` replaces it as a whole (tools and rule, no deep merge).
   # A server with no approval renders none and is unreviewed: it runs every
@@ -259,7 +259,7 @@ agentgateway:
     #           backendRef: {name: dex, namespace: giantswarm, port: 5556}
     #           jwksPath: /keys
     extraProviders: []
-  # -- Outbound token-exchange broker for auth.mode=exchange servers.
+  # -- Outbound broker for servers using the token-exchange grant.
   # One AgentgatewayPolicy per exchange target is rendered, delegating
   # cross-cluster token exchange to this ext_authz service. Not used when
   # viaMuster: true (muster handles all exchange internally).
@@ -352,11 +352,13 @@ identityProviders: {}
 # group's rule and tools. `approval: {}` renders none, whatever the group's. A
 # server with no approval at all is unreviewed and runs every tool.
 #
-# auth.mode selects how muster authenticates to the server: none, oauth
-# (muster obtains a backend access token through interactive authorization by
-# default, or through ID-JAG when auth.authorizationGrant is id-jag),
-# forward (the caller's Dex token, same-cluster
-# only) or exchange (RFC 8693 via identityProviders). For mode oauth,
+# auth.authorizationGrant selects authorization_code (interactive login),
+# token-exchange (RFC 8693 at the Dex named by auth.provider), or id-jag
+# (exchange at muster's own Dex, then redeem the assertion at the backend).
+# Omit auth for anonymous access. Legacy mode values oauth, exchange and none
+# remain accepted during migration. Mode forward forwards the caller's Dex token.
+# Only the chart 0.15 pair mode: oauth and authorizationGrant: id-jag may set both keys.
+# For the authorization code grant,
 # auth.authorizationServer pins an authorization server muster can neither
 # discover nor register with (GitHub) -- rendered into
 # spec.auth.authorizationServer as is; needs the muster chart >= 5.8.0, an
@@ -387,15 +389,13 @@ identityProviders: {}
 #     group: kubernetes
 #     url: https://mcp-kubernetes.gazelle.example.com/mcp
 #     auth:
-#       mode: exchange
+#       authorizationGrant: token-exchange
 #       provider: gazelle          # ref into identityProviders above
 #
 #   # Unauthenticated server:
 #   - cluster: graveler
 #     group: prometheus
 #     url: https://mcp-prometheus.graveler.example.com/mcp
-#     auth:
-#       mode: none
 #
 #   # Hosted server whose authorization server publishes no discovery document
 #   # and registers no clients (GitHub): pin it. muster identifies with the
@@ -411,7 +411,7 @@ identityProviders: {}
 #     timeout: 120
 #     toolPrefix: github
 #     auth:
-#       mode: oauth
+#       authorizationGrant: authorization_code
 #       authorizationServer:
 #         issuer: https://github.com/login/oauth
 #         authorizationEndpoint: https://github.com/login/oauth/authorize
@@ -424,5 +424,5 @@ identityProviders: {}
 mcpServers: []
 
 # @schema additionalProperties: {$ref: ./schemas/server.json}
-# -- MCP servers keyed by resource name. A legacy mcpServers entry with the same namespace and resource name takes precedence as a whole. Set auth.mode to oauth and auth.authorizationGrant to id-jag for muster to discover the backend authorization server and obtain a backend access token. Requires muster 5.76.0 or 6.0.0-rc.58 and later and, when agentgateway is enabled, agentgateway.viaMuster.
+# -- MCP servers keyed by resource name. A legacy mcpServers entry with the same namespace and resource name takes precedence as a whole. Set auth.authorizationGrant to id-jag for muster to discover the backend authorization server and obtain a backend access token. Requires muster 5.76.0 or 6.0.0-rc.58 and later and, when agentgateway is enabled, agentgateway.viaMuster.
 mcpServersByName: {}

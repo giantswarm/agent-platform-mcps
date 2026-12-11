@@ -49,7 +49,7 @@ mcpServers:
     url: https://mcp-prometheus-cluster-b.agent-platform.svc.cluster.local:8443/mcp
     timeout: 30
     auth:
-      mode: exchange
+      authorizationGrant: token-exchange
       provider: cluster-b
   - cluster: cluster-a
     group: pro
@@ -57,7 +57,7 @@ mcpServers:
     timeout: 120
     toolPrefix: pro
     auth:
-      mode: oauth
+      authorizationGrant: authorization_code
   - cluster: cluster-a
     group: runbooks
     url: http://mcp-runbooks.mcp-runbooks.svc.cluster.local:8080/mcp

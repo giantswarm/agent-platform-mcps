@@ -47,6 +47,41 @@ Defaults to "<cluster>-mcp-<group>" when .name is not set.
 {{- end -}}
 {{- end -}}
 
+{{/* Return the selected grant, legacy forwarding, or no authentication. */}}
+{{- define "mcp.serverAuthorization" -}}
+{{- $auth := .auth | default dict -}}
+{{- $name := include "mcp.serverName" . -}}
+{{- if hasKey $auth "authorizationGrant" -}}
+{{- $grant := $auth.authorizationGrant -}}
+{{- if not (has $grant (list "authorization_code" "token-exchange" "id-jag")) -}}
+{{- fail (printf "mcpServers entry %q: unknown auth.authorizationGrant %q" $name $grant) -}}
+{{- end -}}
+{{- if and (hasKey $auth "mode") (not (and (eq $auth.mode "oauth") (eq $grant "id-jag"))) -}}
+{{- fail (printf "mcpServers entry %q: auth.mode conflicts with auth.authorizationGrant" $name) -}}
+{{- end -}}
+{{- if eq $grant "id-jag" -}}
+{{- if or (hasKey $auth "authorizationServer") (hasKey $auth "audiences") (hasKey $auth "provider") -}}
+{{- fail (printf "%s: id-jag conflicts with authorizationServer, audiences and provider" $name) -}}
+{{- end -}}
+{{- if not (and (eq (urlParse .url).scheme "https") (urlParse .url).host) -}}
+{{- fail (printf "%s: id-jag requires an HTTPS URL" $name) -}}
+{{- end -}}
+{{- else if and (eq $grant "authorization_code") (hasKey $auth "provider") -}}
+{{- fail (printf "mcpServers entry %q: auth.provider requires the token-exchange grant" $name) -}}
+{{- else if and (eq $grant "token-exchange") (hasKey $auth "authorizationServer") -}}
+{{- fail (printf "mcpServers entry %q: auth.authorizationServer requires the authorization_code grant" $name) -}}
+{{- end -}}
+{{- $grant -}}
+{{- else -}}
+{{- $mode := $auth.mode | default "none" -}}
+{{- $aliases := dict "none" "none" "forward" "forward" "exchange" "token-exchange" "oauth" "authorization_code" -}}
+{{- if not (hasKey $aliases $mode) -}}
+{{- fail (printf "mcpServers entry %q: unknown auth.mode %q" $name $mode) -}}
+{{- end -}}
+{{- get $aliases $mode -}}
+{{- end -}}
+{{- end -}}
+
 {{/*
 Resolve the identity provider referenced by a server's auth.provider, failing
 with a clear message if it is missing. Pass a dict {root, server}.
@@ -54,7 +89,7 @@ with a clear message if it is missing. Pass a dict {root, server}.
 {{- define "mcp.provider" -}}
 {{- $ref := .server.auth.provider -}}
 {{- if not $ref -}}
-{{- fail (printf "mcpServers entry %q has auth.mode=exchange but no auth.provider" (include "mcp.serverName" .server)) -}}
+{{- fail (printf "mcpServers entry %q requires auth.provider for the token-exchange grant" (include "mcp.serverName" .server)) -}}
 {{- end -}}
 {{- $p := index .root.Values.identityProviders $ref -}}
 {{- if not $p -}}
@@ -64,7 +99,7 @@ with a clear message if it is missing. Pass a dict {root, server}.
 {{- end -}}
 
 {{/*
-Render spec.auth.authorizationServer for an auth.mode=oauth entry whose
+Render spec.auth.authorizationServer for an authorization code grant whose
 authorization server muster can neither discover nor register with (muster
 >= 5.8.0, giantswarm/muster#1144). Mirrors the MCPServer CRD's admission rules
 so a bad entry fails at render time, naming the entry, instead of at apply

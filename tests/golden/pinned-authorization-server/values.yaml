@@ -55,7 +55,7 @@ mcpServers:
     timeout: 120
     toolPrefix: marge
     auth:
-      mode: oauth
+      authorizationGrant: authorization_code
       authorizationServer:
         issuer: https://github.com/apps/giantswarm-marge
         expectedIssuer: https://github.com/login/oauth
