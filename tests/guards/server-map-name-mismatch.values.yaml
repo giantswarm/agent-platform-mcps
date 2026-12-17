@@ -1,0 +1,7 @@
+# expect: mcpServers.cluster-a-mcp-prometheus.name must match its key
+mcpServers:
+  cluster-a-mcp-prometheus:
+    name: different
+    cluster: cluster-a
+    group: prometheus
+    url: https://prometheus.example.com/mcp

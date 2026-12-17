@@ -36,7 +36,8 @@ KUBECTL_VALIDATE_VERSION ?= v0.0.4
 KUBECTL_VALIDATE ?= $(shell command -v kubectl-validate 2>/dev/null || echo $(RENDER_OUT)/bin/kubectl-validate)
 
 # The chart renders CRs only, so its contract is the rendered YAML: every
-# tests/golden/<case>/values.yaml renders byte for byte into expected.yaml
+# tests/golden/<case>/values.yaml and its optional values-overlay.yaml render
+# byte for byte into expected.yaml
 # (the release name and namespace match the fleet's HelmRelease). The guard
 # cases under tests/guards/ must FAIL the render with the message on their
 # first line (`# expect: <substring>`); the schema is skipped there so the
@@ -56,7 +57,9 @@ verify-render: ## Diff every tests/golden case against its expected.yaml, assert
 	@mkdir -p $(RENDER_OUT)
 	@set -e; for d in $(GOLDEN_DIR)/*/; do \
 		c=$$(basename $$d); \
-		$(HELM) template agent-platform-mcps $(CHART_DIR) -n agent-platform -f $$d/values.yaml > $(RENDER_OUT)/$$c.yaml; \
+		set -- -f "$$d/values.yaml"; \
+		if [ -f "$$d/values-overlay.yaml" ]; then set -- "$$@" -f "$$d/values-overlay.yaml"; fi; \
+		$(HELM) template agent-platform-mcps $(CHART_DIR) -n agent-platform "$$@" > $(RENDER_OUT)/$$c.yaml; \
 		if ! diff -u $$d/expected.yaml $(RENDER_OUT)/$$c.yaml; then \
 			echo "FAIL: golden case $$c renders differently from $$d/expected.yaml (run 'make update-golden' if the change is intended)"; exit 1; \
 		fi; \
@@ -109,6 +112,8 @@ update-golden: ## Re-render every tests/golden/<case>/expected.yaml from its val
 	@echo "====> $@ ($(CHART_DIR))"
 	@$(HELM) dependency build "$(CHART_DIR)" --skip-refresh
 	@set -e; for d in $(GOLDEN_DIR)/*/; do \
-		$(HELM) template agent-platform-mcps $(CHART_DIR) -n agent-platform -f $$d/values.yaml > $$d/expected.yaml; \
+		set -- -f "$$d/values.yaml"; \
+		if [ -f "$$d/values-overlay.yaml" ]; then set -- "$$@" -f "$$d/values-overlay.yaml"; fi; \
+		$(HELM) template agent-platform-mcps $(CHART_DIR) -n agent-platform "$$@" > $$d/expected.yaml; \
 		echo "wrote $$d/expected.yaml"; \
 	done
