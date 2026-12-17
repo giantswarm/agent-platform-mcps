@@ -1,0 +1,50 @@
+---
+# Source: agent-platform-mcps/templates/muster-mcpserver.yaml
+apiVersion: muster.giantswarm.io/v1alpha1
+kind: MCPServer
+metadata:
+  name: "local-mcp-runbooks"
+  namespace: "agent-platform"
+  labels:
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
+    muster.giantswarm.io/management-cluster: local
+    muster.giantswarm.io/type: mcp-runbooks
+  annotations:
+    ui.giantswarm.io/display-name: Local runbooks
+spec:
+  type: "streamable-http"
+  url: "https://runbooks.local.example.test/mcp"
+  autoStart: true
+  auth:
+    type: "none"
+    forwardToken: false
+---
+# Source: agent-platform-mcps/templates/muster-mcpserver.yaml
+apiVersion: muster.giantswarm.io/v1alpha1
+kind: MCPServer
+metadata:
+  name: "remote-mcp-runbooks"
+  namespace: "agent-platform"
+  labels:
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
+    muster.giantswarm.io/management-cluster: remote
+    muster.giantswarm.io/type: mcp-runbooks
+spec:
+  type: "streamable-http"
+  url: "https://runbooks.remote.example.test/mcp"
+  autoStart: true
+  auth:
+    type: "none"
+    forwardToken: false

@@ -204,18 +204,29 @@ whitespace) fails the render, named after where it was set.
 {{- $v -}}
 {{- end -}}
 
+{{- define "mcp.namedServers" -}}
+{{- $servers := list -}}
+{{- range $name, $entry := .entries -}}
+{{- if and (hasKey $entry "name") (ne $entry.name $name) -}}
+{{- fail (printf "%s.%s.name must match its key" $.field $name) -}}
+{{- end -}}
+{{- $servers = append $servers (merge (dict "name" $name) $entry) -}}
+{{- end -}}
+{{- toYaml $servers -}}
+{{- end -}}
+
 {{- define "mcp.servers" -}}
 {{- $servers := .Values.mcpServers | default list -}}
-{{- $listRegistrationKeys := dict -}}
+{{- if kindIs "map" $servers -}}
+{{- $servers = include "mcp.namedServers" (dict "field" "mcpServers" "entries" $servers) | fromYamlArray -}}
+{{- end -}}
+{{- $registrationKeys := dict -}}
 {{- range $servers -}}
-{{- $_ := set $listRegistrationKeys (printf "%s/%s" (.namespace | default $.Release.Namespace) (include "mcp.serverName" .)) true -}}
+{{- $_ := set $registrationKeys (printf "%s/%s" (.namespace | default $.Release.Namespace) (include "mcp.serverName" .)) true -}}
 {{- end -}}
-{{- range $name, $entry := .Values.mcpServersByName -}}
-{{- if and (hasKey $entry "name") (ne $entry.name $name) -}}
-{{- fail (printf "mcpServersByName.%s.name must match its key" $name) -}}
-{{- end -}}
-{{- if not (hasKey $listRegistrationKeys (printf "%s/%s" ($entry.namespace | default $.Release.Namespace) $name)) -}}
-{{- $servers = append $servers (merge (dict "name" $name) $entry) -}}
+{{- range include "mcp.namedServers" (dict "field" "mcpServersByName" "entries" .Values.mcpServersByName) | fromYamlArray -}}
+{{- if not (hasKey $registrationKeys (printf "%s/%s" (.namespace | default $.Release.Namespace) .name)) -}}
+{{- $servers = append $servers . -}}
 {{- end -}}
 {{- end -}}
 {{- toYaml $servers -}}

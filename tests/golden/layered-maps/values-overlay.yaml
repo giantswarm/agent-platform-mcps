@@ -1,0 +1,9 @@
+mcpServers:
+  local-mcp-runbooks:
+    displayName: Local runbooks
+  remote-mcp-runbooks:
+    cluster: remote
+    group: runbooks
+    url: https://runbooks.remote.example.test/mcp
+    auth:
+      mode: none

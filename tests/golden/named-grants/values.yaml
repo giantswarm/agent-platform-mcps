@@ -4,7 +4,7 @@ identityProviders:
   remote:
     tokenEndpoint: https://dex.remote.example.test/token
     connectorId: local
-mcpServersByName:
+mcpServers:
   remote-prometheus:
     cluster: remote
     group: prometheus
