@@ -37,100 +37,62 @@
 {{- if and (not $audiences) (has $authorization (list "forward" "token-exchange")) }}
 {{- $audiences = $root.Values.defaults.audiences }}
 {{- end }}
+{{- $annotations := dict }}
+{{- if $keep }}
+  {{- $_ := set $annotations "helm.sh/resource-policy" "keep" }}
+{{- end }}
+{{- $labels := include "labels.common" $root | fromYaml }}
+{{- $_ := set $labels "muster.giantswarm.io/management-cluster" .cluster }}
+{{- $_ = set $labels "muster.giantswarm.io/type" (printf "mcp-%s" .group) }}
+{{- with $toolGroup }}
+  {{- $_ := set $labels "agent-platform.giantswarm.io/tool-group" . }}
+{{- end }}
+{{- $serverAuth := dict "type" (ternary "none" "oauth" (eq $authorization "none")) "forwardToken" (eq $authorization "forward") "requiredAudiences" $audiences }}
+{{- if eq $authorization "id-jag" }}
+  {{- $_ := set $serverAuth "tokenExchange" (dict "enabled" true "idJAG" (dict)) }}
+{{- else if eq $authorization "token-exchange" }}
+  {{- $provider := include "mcp.provider" (dict "root" $root "server" .) | fromYaml }}
+  {{- $exchange := dict "enabled" true "dexTokenEndpoint" $provider.tokenEndpoint }}
+  {{- range $key := list "expectedIssuer" "connectorId" "scopes" }}
+    {{- with index $provider $key }}
+      {{- $_ := set $exchange $key . }}
+    {{- end }}
+  {{- end }}
+  {{- with $provider.credentialsSecret }}
+    {{- $credentials := dict "name" .name "namespace" (.namespace | default $root.Release.Namespace) "clientIdKey" .clientIdKey "clientSecretKey" .clientSecretKey }}
+    {{- $_ := set $exchange "clientCredentialsSecretRef" $credentials }}
+  {{- end }}
+  {{- $_ := set $serverAuth "tokenExchange" $exchange }}
+{{- end }}
+{{- if has $authorization (list "authorization_code" "id-jag") }}
+  {{- with $auth.authorizationServer }}
+    {{- $serverAuth = merge $serverAuth (include "mcp.authorizationServer" (dict "name" $name "namespace" $namespace "as" .) | fromYaml) }}
+  {{- end }}
+{{- end }}
+{{- $family := dict }}
+{{- if hasKey $root.Values.muster.families .group }}
+  {{- $_ := set $family "name" .group }}
+  {{- with $fam.instanceArg }}
+    {{- $_ := set $family "instanceArg" . }}
+  {{- end }}
+{{- end }}
+{{- $registration := dict
+  "name" $name
+  "namespace" $namespace
+  "annotations" $annotations
+  "labels" $labels
+  "displayName" $displayName
+  "description" $description
+  "autoStart" (ternary .autoStart $root.Values.defaults.autoStart (hasKey . "autoStart"))
+  "type" (.transport | default $root.Values.defaults.transport)
+  "url" .url
+  "timeout" .timeout
+  "toolPrefix" .toolPrefix
+  "approval" $approval
+  "auth" $serverAuth
+  "family" $family
+}}
 ---
-apiVersion: muster.giantswarm.io/v1alpha1
-kind: MCPServer
-metadata:
-  name: {{ $name }}
-  namespace: {{ $namespace }}
-  {{- if or $keep $displayName }}
-  annotations:
-    {{- if $keep }}
-    helm.sh/resource-policy: keep
-    {{- end }}
-    {{- with $displayName }}
-    ui.giantswarm.io/display-name: {{ . | quote }}
-    {{- end }}
-  {{- end }}
-  labels:
-    {{- include "labels.common" $root | nindent 4 }}
-    muster.giantswarm.io/management-cluster: {{ .cluster }}
-    muster.giantswarm.io/type: mcp-{{ .group }}
-    {{- with $toolGroup }}
-    agent-platform.giantswarm.io/tool-group: {{ . }}
-    {{- end }}
-spec:
-  autoStart: {{ if hasKey . "autoStart" }}{{ .autoStart }}{{ else }}{{ $root.Values.defaults.autoStart }}{{ end }}
-  type: {{ .transport | default $root.Values.defaults.transport }}
-  url: {{ .url }}
-  {{- with $description }}
-  description: {{ . | quote }}
-  {{- end }}
-  {{- with .timeout }}
-  timeout: {{ . }}
-  {{- end }}
-  {{- with .toolPrefix }}
-  toolPrefix: {{ . }}
-  {{- end }}
-  {{- with $approval }}
-  approval:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  auth:
-    {{- if eq $authorization "none" }}
-    type: none
-    forwardToken: false
-    {{- else if has $authorization (list "authorization_code" "id-jag") }}
-    type: oauth
-    forwardToken: false
-    {{- if eq $authorization "id-jag" }}
-    tokenExchange:
-      enabled: true
-      idJAG: {}
-    {{- end }}
-    {{- /* Pin an authorization server muster cannot discover or register with
-           (GitHub): endpoints, a pre-registered client, subject-scoped grants.
-           Only valid here -- forward and exchange carry their own issuer. */}}
-    {{- with $auth.authorizationServer }}
-    {{- include "mcp.authorizationServer" (dict "name" $name "namespace" $namespace "as" .) | nindent 4 }}
-    {{- end }}
-    {{- else if eq $authorization "forward" }}
-    type: oauth
-    forwardToken: true
-    {{- else if eq $authorization "token-exchange" }}
-    {{- $p := include "mcp.provider" (dict "root" $root "server" .) | fromYaml }}
-    type: oauth
-    forwardToken: false
-    tokenExchange:
-      enabled: true
-      dexTokenEndpoint: {{ $p.tokenEndpoint }}
-      {{- with $p.expectedIssuer }}
-      expectedIssuer: {{ . }}
-      {{- end }}
-      {{- with $p.connectorId }}
-      connectorId: {{ . }}
-      {{- end }}
-      {{- with $p.scopes }}
-      scopes: {{ . }}
-      {{- end }}
-      {{- with $p.credentialsSecret }}
-      clientCredentialsSecretRef:
-        name: {{ .name }}
-        namespace: {{ .namespace | default $root.Release.Namespace }}
-        clientIdKey: {{ .clientIdKey }}
-        clientSecretKey: {{ .clientSecretKey }}
-      {{- end }}
-    {{- end }}
-    {{- with $audiences }}
-    requiredAudiences:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-  {{- if hasKey $root.Values.muster.families .group }}
-  family:
-    name: {{ .group }}
-    {{- with $fam.instanceArg }}
-    instanceArg: {{ . }}
-    {{- end }}
-  {{- end }}
+{{ include "helm-mcp-lib.musterMCPServer" (dict "registration" $registration) }}
 {{- end }}
 {{- end }}

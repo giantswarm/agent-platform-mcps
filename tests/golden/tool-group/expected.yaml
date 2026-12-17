@@ -3,86 +3,25 @@
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: cluster-a-mcp-kubernetes
-  namespace: agent-platform
-  annotations:
-    ui.giantswarm.io/display-name: "Kubernetes"
+  name: "cluster-a-mcp-kubernetes"
+  namespace: "agent-platform"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
-    muster.giantswarm.io/management-cluster: cluster-a
-    muster.giantswarm.io/type: mcp-kubernetes
     agent-platform.giantswarm.io/tool-group: infrastructure
-spec:
-  autoStart: true
-  type: streamable-http
-  url: http://mcp-kubernetes.mcp-kubernetes.svc:8080/mcp
-  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
-  approval:
-    rule: Ask
-    tools:
-      api_resources: Allow
-      apply: Ask
-      can_i: Allow
-      capi_cluster_health: Allow
-      capi_get_cluster: Allow
-      capi_list_clusters: Allow
-      capi_resolve_cluster: Allow
-      cluster_health: Allow
-      context_get_current: Allow
-      context_list: Allow
-      context_use: Ask
-      create: Ask
-      delete: Ask
-      describe: Allow
-      exec: Block
-      get: Allow
-      kubernetes_exec: Block
-      list: Allow
-      list_port_forward_sessions: Allow
-      logs: Allow
-      patch: Ask
-      port_forward: Block
-      scale: Ask
-      stop_all_port_forward_sessions: Ask
-      stop_port_forward_session: Ask
-  auth:
-    type: oauth
-    forwardToken: true
-    requiredAudiences:
-      - dex-k8s-authenticator
-  family:
-    name: kubernetes
-    instanceArg: management_cluster
----
-# Source: agent-platform-mcps/templates/muster-mcpserver.yaml
-apiVersion: muster.giantswarm.io/v1alpha1
-kind: MCPServer
-metadata:
-  name: cluster-a-mcp-kubernetes-platform
-  namespace: agent-platform
-  annotations:
-    ui.giantswarm.io/display-name: "Kubernetes"
-  labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: cluster-a
     muster.giantswarm.io/type: mcp-kubernetes
-    agent-platform.giantswarm.io/tool-group: agent-platform
+  annotations:
+    ui.giantswarm.io/display-name: Kubernetes
 spec:
+  type: "streamable-http"
+  url: "http://mcp-kubernetes.mcp-kubernetes.svc:8080/mcp"
   autoStart: true
-  type: streamable-http
-  url: http://mcp-kubernetes.mcp-kubernetes.svc:8080/mcp
   description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
   approval:
     rule: Ask
@@ -112,38 +51,99 @@ spec:
       scale: Ask
       stop_all_port_forward_sessions: Ask
       stop_port_forward_session: Ask
+  family:
+    instanceArg: management_cluster
+    name: kubernetes
   auth:
-    type: oauth
+    type: "oauth"
     forwardToken: true
     requiredAudiences:
       - dex-k8s-authenticator
-  family:
-    name: kubernetes
-    instanceArg: management_cluster
 ---
 # Source: agent-platform-mcps/templates/muster-mcpserver.yaml
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: cluster-a-mcp-capi
-  namespace: agent-platform
-  annotations:
-    ui.giantswarm.io/display-name: "Cluster API"
+  name: "cluster-a-mcp-kubernetes-platform"
+  namespace: "agent-platform"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    agent-platform.giantswarm.io/tool-group: agent-platform
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
+    muster.giantswarm.io/management-cluster: cluster-a
+    muster.giantswarm.io/type: mcp-kubernetes
+  annotations:
+    ui.giantswarm.io/display-name: Kubernetes
+spec:
+  type: "streamable-http"
+  url: "http://mcp-kubernetes.mcp-kubernetes.svc:8080/mcp"
+  autoStart: true
+  description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
+  approval:
+    rule: Ask
+    tools:
+      api_resources: Allow
+      apply: Ask
+      can_i: Allow
+      capi_cluster_health: Allow
+      capi_get_cluster: Allow
+      capi_list_clusters: Allow
+      capi_resolve_cluster: Allow
+      cluster_health: Allow
+      context_get_current: Allow
+      context_list: Allow
+      context_use: Ask
+      create: Ask
+      delete: Ask
+      describe: Allow
+      exec: Block
+      get: Allow
+      kubernetes_exec: Block
+      list: Allow
+      list_port_forward_sessions: Allow
+      logs: Allow
+      patch: Ask
+      port_forward: Block
+      scale: Ask
+      stop_all_port_forward_sessions: Ask
+      stop_port_forward_session: Ask
+  family:
+    instanceArg: management_cluster
+    name: kubernetes
+  auth:
+    type: "oauth"
+    forwardToken: true
+    requiredAudiences:
+      - dex-k8s-authenticator
+---
+# Source: agent-platform-mcps/templates/muster-mcpserver.yaml
+apiVersion: muster.giantswarm.io/v1alpha1
+kind: MCPServer
+metadata:
+  name: "cluster-a-mcp-capi"
+  namespace: "agent-platform"
+  labels:
+    agent-platform.giantswarm.io/tool-group: agent-platform
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: cluster-a
     muster.giantswarm.io/type: mcp-capi
-    agent-platform.giantswarm.io/tool-group: agent-platform
+  annotations:
+    ui.giantswarm.io/display-name: Cluster API
 spec:
+  type: "streamable-http"
+  url: "http://mcp-capi.mcp-capi.svc:8080/mcp"
   autoStart: true
-  type: streamable-http
-  url: http://mcp-capi.mcp-capi.svc:8080/mcp
   description: "Workload clusters of a management cluster, read-only: their status and health, machines and node pools, on AWS, Azure, GCP and vSphere"
   approval:
     rule: Ask
@@ -152,38 +152,38 @@ spec:
       capi_get_cluster: Allow
       capi_list_clusters: Allow
       capi_resolve_cluster: Allow
+  family:
+    instanceArg: management_cluster
+    name: capi
   auth:
-    type: oauth
+    type: "oauth"
     forwardToken: true
     requiredAudiences:
       - dex-k8s-authenticator
-  family:
-    name: capi
-    instanceArg: management_cluster
 ---
 # Source: agent-platform-mcps/templates/muster-mcpserver.yaml
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: agent-manager
-  namespace: agent-platform
+  name: "agent-manager"
+  namespace: "agent-platform"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    agent-platform.giantswarm.io/tool-group: agent-platform
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: cluster-a
     muster.giantswarm.io/type: mcp-agent-manager
-    agent-platform.giantswarm.io/tool-group: agent-platform
 spec:
+  type: "streamable-http"
+  url: "http://agent-manager.agent-platform.svc.cluster.local:8080/mcp"
   autoStart: true
-  type: streamable-http
-  url: http://agent-manager.agent-platform.svc.cluster.local:8080/mcp
   auth:
-    type: oauth
+    type: "oauth"
     forwardToken: true
     requiredAudiences:
       - dex-k8s-authenticator
@@ -192,22 +192,22 @@ spec:
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: github
-  namespace: agent-platform
+  name: "github"
+  namespace: "agent-platform"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: cluster-a
     muster.giantswarm.io/type: mcp-github
 spec:
+  type: "streamable-http"
+  url: "https://api.githubcopilot.com/mcp/"
   autoStart: true
-  type: streamable-http
-  url: https://api.githubcopilot.com/mcp/
   auth:
-    type: none
+    type: "none"
     forwardToken: false

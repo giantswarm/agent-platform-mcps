@@ -3,25 +3,25 @@
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: example-mcp-prometheus
-  namespace: agent-platform
-  annotations:
-    ui.giantswarm.io/display-name: "Prometheus"
+  name: "example-mcp-prometheus"
+  namespace: "agent-platform"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    agent-platform.giantswarm.io/tool-group: infrastructure
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: example
     muster.giantswarm.io/type: mcp-prometheus
-    agent-platform.giantswarm.io/tool-group: infrastructure
+  annotations:
+    ui.giantswarm.io/display-name: Prometheus
 spec:
+  type: "streamable-http"
+  url: "https://override.example.test/mcp"
   autoStart: true
-  type: streamable-http
-  url: https://override.example.test/mcp
   description: "Metrics of a management cluster, read-only: PromQL queries, series and labels, alerts and rules, and the scrape targets"
   approval:
     rule: Ask
@@ -45,36 +45,36 @@ spec:
       list_label_names: Allow
       list_label_values: Allow
       query_exemplars: Allow
-  auth:
-    type: none
-    forwardToken: false
   family:
+    instanceArg: management_cluster
     name: prometheus
-    instanceArg: management_cluster
+  auth:
+    type: "none"
+    forwardToken: false
 ---
 # Source: agent-platform-mcps/templates/muster-mcpserver.yaml
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: example-mcp-kubernetes
-  namespace: custom
-  annotations:
-    ui.giantswarm.io/display-name: "Kubernetes"
+  name: "example-mcp-kubernetes"
+  namespace: "custom"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    agent-platform.giantswarm.io/tool-group: infrastructure
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: example
     muster.giantswarm.io/type: mcp-kubernetes
-    agent-platform.giantswarm.io/tool-group: infrastructure
+  annotations:
+    ui.giantswarm.io/display-name: Kubernetes
 spec:
+  type: "streamable-http"
+  url: "https://custom.example.test/mcp"
   autoStart: true
-  type: streamable-http
-  url: https://custom.example.test/mcp
   description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
   approval:
     rule: Ask
@@ -104,36 +104,36 @@ spec:
       scale: Ask
       stop_all_port_forward_sessions: Ask
       stop_port_forward_session: Ask
-  auth:
-    type: none
-    forwardToken: false
   family:
-    name: kubernetes
     instanceArg: management_cluster
+    name: kubernetes
+  auth:
+    type: "none"
+    forwardToken: false
 ---
 # Source: agent-platform-mcps/templates/muster-mcpserver.yaml
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: example-mcp-kubernetes
-  namespace: agent-platform
-  annotations:
-    ui.giantswarm.io/display-name: "Kubernetes"
+  name: "example-mcp-kubernetes"
+  namespace: "agent-platform"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    agent-platform.giantswarm.io/tool-group: infrastructure
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: example
     muster.giantswarm.io/type: mcp-kubernetes
-    agent-platform.giantswarm.io/tool-group: infrastructure
+  annotations:
+    ui.giantswarm.io/display-name: Kubernetes
 spec:
+  type: "streamable-http"
+  url: "https://kubernetes.example.test/mcp"
   autoStart: true
-  type: streamable-http
-  url: https://kubernetes.example.test/mcp
   description: "Resources, events and pod logs of a management cluster and the health of its workload clusters. Writes need a server with non-destructive mode off, and each one asks first; exec and port forwarding are blocked"
   approval:
     rule: Ask
@@ -163,36 +163,36 @@ spec:
       scale: Ask
       stop_all_port_forward_sessions: Ask
       stop_port_forward_session: Ask
-  auth:
-    type: none
-    forwardToken: false
   family:
-    name: kubernetes
     instanceArg: management_cluster
+    name: kubernetes
+  auth:
+    type: "none"
+    forwardToken: false
 ---
 # Source: agent-platform-mcps/templates/muster-mcpserver.yaml
 apiVersion: muster.giantswarm.io/v1alpha1
 kind: MCPServer
 metadata:
-  name: remote
-  namespace: agent-platform
-  annotations:
-    ui.giantswarm.io/display-name: "Prometheus"
+  name: "remote"
+  namespace: "agent-platform"
   labels:
-    app: "agent-platform-mcps"
-    app.kubernetes.io/name: "agent-platform-mcps"
-    app.kubernetes.io/instance: "agent-platform-mcps"
-    app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "0.0.1"
-    application.giantswarm.io/team: "team-bumblebee"
-    helm.sh/chart: "agent-platform-mcps-0.5.0"
+    agent-platform.giantswarm.io/tool-group: infrastructure
+    app: agent-platform-mcps
+    app.kubernetes.io/instance: agent-platform-mcps
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: agent-platform-mcps
+    app.kubernetes.io/version: 0.0.1
+    application.giantswarm.io/team: team-bumblebee
+    helm.sh/chart: agent-platform-mcps-0.5.0
     muster.giantswarm.io/management-cluster: remote
     muster.giantswarm.io/type: mcp-prometheus
-    agent-platform.giantswarm.io/tool-group: infrastructure
+  annotations:
+    ui.giantswarm.io/display-name: Prometheus
 spec:
+  type: "streamable-http"
+  url: "https://remote.example.test/mcp"
   autoStart: true
-  type: streamable-http
-  url: https://remote.example.test/mcp
   description: "Metrics of a management cluster, read-only: PromQL queries, series and labels, alerts and rules, and the scrape targets"
   approval:
     rule: Ask
@@ -216,9 +216,9 @@ spec:
       list_label_names: Allow
       list_label_values: Allow
       query_exemplars: Allow
-  auth:
-    type: none
-    forwardToken: false
   family:
-    name: prometheus
     instanceArg: management_cluster
+    name: prometheus
+  auth:
+    type: "none"
+    forwardToken: false

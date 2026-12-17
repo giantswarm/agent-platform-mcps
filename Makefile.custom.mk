@@ -52,6 +52,7 @@ verify-render: ## Diff every tests/golden case against its expected.yaml, assert
 	@echo "====> $@ ($(CHART_DIR))"
 	@v=$$($(HELM) version --template '{{.Version}}' 2>/dev/null); \
 		case "$$v" in v$(HELM_MAJOR).*) ;; *) echo "needs Helm v$(HELM_MAJOR) (found '$$v' from '$(HELM)'); the golden files are Helm v$(HELM_MAJOR) output, CI pins v3.17.3. Run with HELM=<path to a v$(HELM_MAJOR) binary>."; exit 1;; esac
+	@$(HELM) dependency build "$(CHART_DIR)" --skip-refresh
 	@mkdir -p $(RENDER_OUT)
 	@set -e; for d in $(GOLDEN_DIR)/*/; do \
 		c=$$(basename $$d); \
@@ -106,6 +107,7 @@ verify-render: ## Diff every tests/golden case against its expected.yaml, assert
 .PHONY: update-golden
 update-golden: ## Re-render every tests/golden/<case>/expected.yaml from its values.yaml. Review the diff before committing.
 	@echo "====> $@ ($(CHART_DIR))"
+	@$(HELM) dependency build "$(CHART_DIR)" --skip-refresh
 	@set -e; for d in $(GOLDEN_DIR)/*/; do \
 		$(HELM) template agent-platform-mcps $(CHART_DIR) -n agent-platform -f $$d/values.yaml > $$d/expected.yaml; \
 		echo "wrote $$d/expected.yaml"; \
