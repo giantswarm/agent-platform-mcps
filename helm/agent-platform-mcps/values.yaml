@@ -7,6 +7,9 @@
 #   * agentgateway  -> agentgateway.dev/v1alpha1 AgentgatewayBackend + HTTPRoutes +
 #                      BackendTrafficPolicy + OAuth discovery (default off)
 
+# -- Library chart values. Connection settings are resolved per registration below.
+helm-mcp-lib: {}  # @schema additionalProperties: true
+
 # -- Render muster MCPServer resources from the configured registrations.
 muster:
   # -- Enable muster MCPServer rendering.
