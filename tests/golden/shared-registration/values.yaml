@@ -1,0 +1,25 @@
+mcpServers:
+  cluster-a-mcp-kubernetes:
+    cluster: cluster-a
+    group: kubernetes
+    url: https://kubernetes.example.test/mcp
+    autoStart: false
+    suspended: true
+    timeout: 30
+    progress:
+      maxDuration: 120
+    requestMeta:
+      example.com/backend: read-only
+    auth:
+      mode: forward
+      requiredAudiences: [kubernetes]
+  external:
+    cluster: cluster-a
+    group: external
+    url: https://mcp.example.test/mcp
+    auth:
+      authorizationGrant: authorization_code
+      grantScope: subject
+      authorizationServer:
+        issuer: https://issuer.example.test
+        grantScope: subject

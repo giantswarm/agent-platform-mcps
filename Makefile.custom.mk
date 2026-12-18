@@ -54,6 +54,9 @@ verify-render: ## Diff every tests/golden case against its expected.yaml, assert
 	@v=$$($(HELM) version --template '{{.Version}}' 2>/dev/null); \
 		case "$$v" in v$(HELM_MAJOR).*) ;; *) echo "needs Helm v$(HELM_MAJOR) (found '$$v' from '$(HELM)'); the golden files are Helm v$(HELM_MAJOR) output, CI pins v3.17.3. Run with HELM=<path to a v$(HELM_MAJOR) binary>."; exit 1;; esac
 	@$(HELM) dependency build "$(CHART_DIR)" --skip-refresh
+	@set -e; set -- "$(CHART_DIR)"/charts/helm-mcp-lib-*.tgz; test "$$#" -eq 1; \
+		tar -xOzf "$$1" helm-mcp-lib/schemas/musterMCPServer.schema.json | \
+		cmp "$(CHART_DIR)/schemas/library/musterMCPServer.schema.json" -
 	@mkdir -p $(RENDER_OUT)
 	@set -e; for d in $(GOLDEN_DIR)/*/; do \
 		c=$$(basename $$d); \

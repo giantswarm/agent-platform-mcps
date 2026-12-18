@@ -323,8 +323,8 @@ identityProviders: {}
 # Required fields per entry: cluster, group, url.
 # The map key supplies the resource name. List entries default to
 # <cluster>-mcp-<group> when name is omitted. Optional: namespace (default: the
-# release namespace), transport, autoStart, keep, timeout, toolPrefix,
-# toolGroup, displayName, description, approval, auth. The entry schema is closed: a key
+# release namespace), transport, autoStart, suspended, keep, timeout, progress,
+# requestMeta, toolPrefix, toolGroup, displayName, description, approval, auth. The entry schema is closed: a key
 # the chart does not read fails the values check instead of being dropped
 # silently.
 #
@@ -364,6 +364,10 @@ identityProviders: {}
 # (exchange at muster's own Dex, then redeem the assertion at the backend).
 # Omit auth for anonymous access. Legacy mode values oauth, exchange and none
 # remain accepted during migration. Mode forward forwards the caller's Dex token.
+# Use auth.requiredAudiences for the audiences muster's MCPServer requires.
+# The auth.audiences alias remains accepted. Both keys must agree if set together.
+# Use auth.grantScope for an authorization code grant. If the authorization server
+# pin also sets grantScope, the two scopes must agree.
 # Only the chart 0.15 pair mode: oauth and authorizationGrant: id-jag may set both keys.
 # For the authorization code grant,
 # auth.authorizationServer pins an authorization server muster can neither
