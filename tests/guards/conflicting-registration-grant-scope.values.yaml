@@ -1,0 +1,12 @@
+# expect: auth.grantScope conflicts with auth.authorizationServer.grantScope
+mcpServers:
+  example:
+    cluster: cluster-a
+    group: external
+    url: https://mcp.example.test/mcp
+    auth:
+      authorizationGrant: authorization_code
+      grantScope: subject
+      authorizationServer:
+        issuer: https://issuer.example.test
+        grantScope: session

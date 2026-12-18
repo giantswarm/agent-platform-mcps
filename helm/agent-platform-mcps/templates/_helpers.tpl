@@ -60,7 +60,7 @@ Defaults to "<cluster>-mcp-<group>" when .name is not set.
 {{- fail (printf "mcpServers entry %q: auth.mode conflicts with auth.authorizationGrant" $name) -}}
 {{- end -}}
 {{- if eq $grant "id-jag" -}}
-{{- if or (hasKey $auth "authorizationServer") (hasKey $auth "audiences") (hasKey $auth "provider") -}}
+{{- if or (hasKey $auth "authorizationServer") (hasKey $auth "audiences") (hasKey $auth "requiredAudiences") (hasKey $auth "provider") -}}
 {{- fail (printf "%s: id-jag conflicts with authorizationServer, audiences and provider" $name) -}}
 {{- end -}}
 {{- if not (and (eq (urlParse .url).scheme "https") (urlParse .url).host) -}}

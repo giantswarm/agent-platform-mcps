@@ -34,6 +34,12 @@
 {{- $approval := ternary .approval $fam.approval (hasKey . "approval") }}
 {{- /* Default audiences apply to token-propagating modes; others only if explicit. */}}
 {{- $audiences := $auth.audiences }}
+{{- if hasKey $auth "requiredAudiences" }}
+  {{- if and (hasKey $auth "audiences") (not (deepEqual $auth.audiences $auth.requiredAudiences)) }}
+    {{- fail (printf "mcpServers entry %q: auth.audiences conflicts with auth.requiredAudiences" $name) }}
+  {{- end }}
+  {{- $audiences = $auth.requiredAudiences }}
+{{- end }}
 {{- if and (not $audiences) (has $authorization (list "forward" "token-exchange")) }}
 {{- $audiences = $root.Values.defaults.audiences }}
 {{- end }}
@@ -48,6 +54,17 @@
   {{- $_ := set $labels "agent-platform.giantswarm.io/tool-group" . }}
 {{- end }}
 {{- $serverAuth := dict "type" (ternary "none" "oauth" (eq $authorization "none")) "forwardToken" (eq $authorization "forward") "requiredAudiences" $audiences }}
+{{- with $auth.grantScope }}
+  {{- if ne $authorization "authorization_code" }}
+    {{- fail (printf "mcpServers entry %q: auth.grantScope requires the authorization_code grant" $name) }}
+  {{- end }}
+  {{- with dig "authorizationServer" "grantScope" "" $auth }}
+    {{- if ne . $auth.grantScope }}
+      {{- fail (printf "mcpServers entry %q: auth.grantScope conflicts with auth.authorizationServer.grantScope" $name) }}
+    {{- end }}
+  {{- end }}
+  {{- $_ := set $serverAuth "grantScope" . }}
+{{- end }}
 {{- if eq $authorization "id-jag" }}
   {{- $_ := set $serverAuth "tokenExchange" (dict "enabled" true "idJAG" (dict)) }}
 {{- else if eq $authorization "token-exchange" }}
@@ -91,6 +108,9 @@
   "approval" $approval
   "auth" $serverAuth
   "family" $family
+  "suspended" .suspended
+  "progress" .progress
+  "requestMeta" .requestMeta
 }}
 ---
 {{ include "helm-mcp-lib.musterMCPServer" (dict "registration" $registration) }}

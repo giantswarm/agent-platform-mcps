@@ -1,0 +1,10 @@
+# expect: auth.audiences conflicts with auth.requiredAudiences
+mcpServers:
+  example:
+    cluster: cluster-a
+    group: kubernetes
+    url: https://kubernetes.example.test/mcp
+    auth:
+      mode: forward
+      audiences: [legacy]
+      requiredAudiences: [canonical]
