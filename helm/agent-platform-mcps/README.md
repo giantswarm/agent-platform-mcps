@@ -12,7 +12,7 @@ Chart to deploy MCPs for the Giant Swarm Agent Platform.
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://gsoci.azurecr.io/charts/giantswarm | helm-mcp-lib | 0.14.2 |
+| oci://gsoci.azurecr.io/charts/giantswarm | helm-mcp-lib | 0.15.0 |
 
 ## Values
 
